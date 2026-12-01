@@ -2,7 +2,7 @@
 
 Implementação baseada no [template do curso Full Cycle](https://github.com/devfullcycle/fc-clean-architecture). Os casos de uso de Product seguem a estrutura de Customer e oferecem criação, busca por ID, listagem e atualização, com DTOs de entrada e saída.
 
-Product acumula os erros de ID, nome e preço em `notification`, sem lançar exceções na entidade. A cada validação a notificação reflete o estado atual do produto. Os casos de uso, a fábrica, o serviço e o repositório reportam produtos inválidos com `NotificationError` antes de tratá-los como válidos.
+Product delega a validação de ID, nome e preço ao `ProductYupValidator`, criado por `ProductValidatorFactory`. Os erros são acumulados em `notification`, sem lançar exceções na entidade. A cada validação a notificação reflete o estado atual do produto. Os casos de uso, a fábrica, o serviço e o repositório reportam produtos inválidos com `NotificationError` antes de tratá-los como válidos.
 
 ## Executar a API
 
