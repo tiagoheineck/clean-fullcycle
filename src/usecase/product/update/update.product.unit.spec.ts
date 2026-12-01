@@ -27,6 +27,16 @@ describe("UpdateProductUseCase unit", () => {
     expect(repository.update).not.toHaveBeenCalled();
   });
 
+  it("reports both invalid fields without persisting", async () => {
+    await expect(usecase.execute({ id: "1", name: "", price: -1 })).rejects.toMatchObject({
+      errors: [
+        { context: "product", message: "Name is required" },
+        { context: "product", message: "Price must be greater than zero" },
+      ],
+    });
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
   it("propagates missing product errors", async () => {
     repository.find.mockRejectedValueOnce(new Error("Product not found"));
     await expect(usecase.execute({ id: "missing", name: "Updated", price: 20 }))

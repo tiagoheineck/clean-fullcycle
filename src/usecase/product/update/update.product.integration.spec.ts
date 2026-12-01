@@ -37,4 +37,18 @@ describe("UpdateProductUseCase integration", () => {
       id: "missing", name: "Updated", price: 20,
     })).rejects.toThrow("Product not found");
   });
+
+  it("reports multiple errors and leaves stored data unchanged", async () => {
+    const original = { id: "1", name: "Original", price: 10 };
+    await ProductModel.create(original);
+    await expect(new UpdateProductUseCase(new ProductRepository()).execute({
+      id: "1", name: "", price: -1,
+    })).rejects.toMatchObject({
+      errors: [
+        { context: "product", message: "Name is required" },
+        { context: "product", message: "Price must be greater than zero" },
+      ],
+    });
+    expect((await ProductModel.findByPk("1")).toJSON()).toEqual(original);
+  });
 });

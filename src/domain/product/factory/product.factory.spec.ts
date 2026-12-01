@@ -24,4 +24,10 @@ describe("Product factory unit test", () => {
       "Product type not supported"
     );
   });
+
+  it("reports invalid type a product data", () => {
+    expect(() => ProductFactory.create("a", "", -1)).toThrow(
+      "product: Name is required,product: Price must be greater than zero"
+    );
+  });
 });

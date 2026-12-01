@@ -1,9 +1,11 @@
 import Product from "../../../../domain/product/entity/product";
 import ProductRepositoryInterface from "../../../../domain/product/repository/product-repository.interface";
+import NotificationError from "../../../../domain/@shared/notification/notification.error";
 import ProductModel from "./product.model";
 
 export default class ProductRepository implements ProductRepositoryInterface {
   async create(entity: Product): Promise<void> {
+    this.ensureValid(entity);
     await ProductModel.create({
       id: entity.id,
       name: entity.name,
@@ -12,6 +14,7 @@ export default class ProductRepository implements ProductRepositoryInterface {
   }
 
   async update(entity: Product): Promise<void> {
+    this.ensureValid(entity);
     await ProductModel.update(
       {
         name: entity.name,
@@ -30,13 +33,23 @@ export default class ProductRepository implements ProductRepositoryInterface {
     if (!productModel) {
       throw new Error("Product not found");
     }
-    return new Product(productModel.id, productModel.name, productModel.price);
+    return this.toProduct(productModel);
   }
 
   async findAll(): Promise<Product[]> {
     const productModels = await ProductModel.findAll();
-    return productModels.map((productModel) =>
-      new Product(productModel.id, productModel.name, productModel.price)
-    );
+    return productModels.map((productModel) => this.toProduct(productModel));
+  }
+
+  private toProduct(model: ProductModel): Product {
+    const product = new Product(model.id, model.name, model.price);
+    this.ensureValid(product);
+    return product;
+  }
+
+  private ensureValid(product: Product): void {
+    if (!product.validate()) {
+      throw new NotificationError(product.notification.getErrors());
+    }
   }
 }

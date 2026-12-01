@@ -12,4 +12,11 @@ describe("Product service unit tests", () => {
     expect(product1.price).toBe(20);
     expect(product2.price).toBe(40);
   });
+
+  it("reports an invalid price after applying a discount", () => {
+    const product = new Product("product1", "Product 1", 10);
+    expect(() => ProductService.increasePrice([product], -200)).toThrow(
+      "product: Price must be greater than zero"
+    );
+  });
 });

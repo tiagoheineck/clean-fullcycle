@@ -2,6 +2,7 @@ import Product from "../entity/product";
 import ProductInterface from "../entity/product.interface";
 import { v4 as uuid } from "uuid";
 import ProductB from "../entity/product-b";
+import NotificationError from "../../@shared/notification/notification.error";
 
 export default class ProductFactory {
   public static create(
@@ -10,8 +11,13 @@ export default class ProductFactory {
     price: number
   ): ProductInterface {
     switch (type) {
-      case "a":
-        return new Product(uuid(), name, price);
+      case "a": {
+        const product = new Product(uuid(), name, price);
+        if (product.notification.hasErrors()) {
+          throw new NotificationError(product.notification.getErrors());
+        }
+        return product;
+      }
       case "b":
         return new ProductB(uuid(), name, price);
       default:

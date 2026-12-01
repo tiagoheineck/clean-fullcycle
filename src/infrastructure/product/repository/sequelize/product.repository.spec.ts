@@ -94,5 +94,27 @@ describe("Product repository test", () => {
 
     expect(products).toEqual(foundProducts);    
   });
+
+  it("rejects invalid products when writing", async () => {
+    const repository = new ProductRepository();
+    const invalid = new Product("1", "", -1);
+    const error = { errors: invalid.notification.getErrors() };
+
+    await expect(repository.create(invalid)).rejects.toMatchObject(error);
+    await expect(repository.update(invalid)).rejects.toMatchObject(error);
+    expect(await ProductModel.count()).toBe(0);
+  });
+
+  it("reports invalid stored data on find and findAll", async () => {
+    await ProductModel.create({ id: "1", name: "", price: -1 });
+    const repository = new ProductRepository();
+    const error = { errors: [
+      { context: "product", message: "Name is required" },
+      { context: "product", message: "Price must be greater than zero" },
+    ] };
+
+    await expect(repository.find("1")).rejects.toMatchObject(error);
+    await expect(repository.findAll()).rejects.toMatchObject(error);
+  });
   
 });
